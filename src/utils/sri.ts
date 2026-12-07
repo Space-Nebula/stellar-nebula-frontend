@@ -50,7 +50,7 @@ export const SRI_RESOURCES: Record<string, SRIResource> = {
     url: 'https://cdn.logrocket.io/LogRocket.min.js',
     // Placeholder hash - regenerated via `npm run sri:generate`
     // To update: node scripts/generate-sri.mjs --update
-    integrity: 'sha384-8Sg4qcZfgEKs89yaA8MMPQeVhXkzYIYp++A+tf+FjCYRfc6dJKwq2NPrRhP0F0A9',
+    integrity: 'sha384-z0PiM7ZvQhI3uVx3yRf9gFMOhJ6hXa+qwozoWRJfMoc5WXZpA2nQcF7V6C4YBLiY',
     crossorigin: 'anonymous',
     description: 'LogRocket session replay',
   },
