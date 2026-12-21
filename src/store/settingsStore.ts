@@ -18,6 +18,8 @@ export interface SettingsState {
   targetFps: number
   /** Multiplier for particle system counts (0.25 - 1.0) (#351) */
   particleCountMultiplier: number
+  /** Explicit user-configured particle count (1,000 - 10,000, default 5,000) */
+  particleCount: number
   /** Enables in-game FPS counter and monitoring (#351) */
   fpsMonitoringEnabled: boolean
   /** Aggressive power-saving mode for low-battery or mobile devices (#351) */
@@ -33,6 +35,7 @@ export interface SettingsActions {
   setAdaptivePerformance: (enabled: boolean) => void
   setTargetFps: (fps: number) => void
   setParticleCountMultiplier: (multiplier: number) => void
+  setParticleCount: (count: number) => void
   setFpsMonitoringEnabled: (enabled: boolean) => void
   setLowPowerMode: (enabled: boolean) => void
   applyMobileDefaults: () => void
@@ -54,6 +57,7 @@ export const initialSettingsState: SettingsState = {
   adaptivePerformance: true,
   targetFps: 60,
   particleCountMultiplier: 1.0,
+  particleCount: 5_000,
   fpsMonitoringEnabled: false,
   lowPowerMode: false,
 }
@@ -70,6 +74,7 @@ export const useSettingsStore = create<SettingsStore>()(
       setAdaptivePerformance: (adaptivePerformance) => set({ adaptivePerformance }),
       setTargetFps: (targetFps) => set({ targetFps }),
       setParticleCountMultiplier: (particleCountMultiplier) => set({ particleCountMultiplier }),
+      setParticleCount: (particleCount) => set({ particleCount }),
       setFpsMonitoringEnabled: (fpsMonitoringEnabled) => set({ fpsMonitoringEnabled }),
       setLowPowerMode: (lowPowerMode) =>
         set((state) => ({
@@ -99,6 +104,7 @@ export const useSettingsStore = create<SettingsStore>()(
         adaptivePerformance,
         targetFps,
         particleCountMultiplier,
+        particleCount,
         fpsMonitoringEnabled,
         lowPowerMode,
       }) => ({
@@ -110,6 +116,7 @@ export const useSettingsStore = create<SettingsStore>()(
         adaptivePerformance,
         targetFps,
         particleCountMultiplier,
+        particleCount,
         fpsMonitoringEnabled,
         lowPowerMode,
       }),

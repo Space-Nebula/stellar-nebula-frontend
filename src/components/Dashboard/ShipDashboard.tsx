@@ -10,6 +10,7 @@ import { ContractUpgradeConfirmModal } from './ContractUpgradeConfirmModal'
 import { DEMO_INVENTORY, DEMO_SHIPS, hasResources } from './dashboardData'
 import { useShipUpgradeFlow } from './useShipUpgradeFlow'
 import { useRenderCount } from '../../utils/performance-monitor'
+import { horizonClient } from '../../services/stellar/horizon-client'
 
 // eslint-disable-next-line react-refresh/only-export-components
 function ShipDashboard() {
@@ -67,6 +68,12 @@ function ShipDashboard() {
 
   const handleSelectShip = useCallback((shipId: string) => setActiveShip(shipId), [setActiveShip])
   const handleCloseUpgrade = useCallback(() => setIsUpgradeOpen(false), [setIsUpgradeOpen])
+  const handleRefreshAccountData = useCallback(() => {
+    if (walletState.publicKey) {
+      horizonClient.invalidateAccount(walletState.publicKey)
+      void horizonClient.fetchAccountBalances(walletState.publicKey, { forceRefresh: true })
+    }
+  }, [walletState.publicKey])
   const handleCancelContractUpgrade = useCallback(
     () => setPendingContractUpgrade(null),
     [setPendingContractUpgrade]
@@ -105,6 +112,14 @@ function ShipDashboard() {
         </div>
 
         <div className="dashboard-actions">
+          <button
+            type="button"
+            className="secondary-button"
+            aria-label="Refresh account data"
+            onClick={handleRefreshAccountData}
+          >
+            Refresh
+          </button>
           <button
             type="button"
             className="primary-button"

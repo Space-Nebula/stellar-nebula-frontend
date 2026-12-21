@@ -103,18 +103,6 @@ a {
   }
 }
 
-.will-change-transform {
-  will-change: transform;
-}
-
-.will-change-opacity {
-  will-change: opacity;
-}
-
-.will-change-transform-opacity {
-  will-change: transform, opacity;
-}
-
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

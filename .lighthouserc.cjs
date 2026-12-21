@@ -75,10 +75,15 @@ module.exports = {
         'speed-index': ['warn', { maxNumericValue: 3000, aggregationMethod: 'optimistic' }],
 
         // ── Resource budgets ─────────────────────────────────────────────
-        /** JS payload: Three.js + React. Warn at 1.5 MB, fail at 2 MB */
+        /** Initial JS payload: ~300 KB gzipped (~1 MB uncompressed) */
         'resource-summary:script:size': [
           'error',
-          { maxNumericValue: 2000000, aggregationMethod: 'optimistic' },
+          { maxNumericValue: 1000000, aggregationMethod: 'optimistic' },
+        ],
+        /** CSS payload: < 120 KB uncompressed (< 18 KB gzipped) */
+        'resource-summary:stylesheet:size': [
+          'error',
+          { maxNumericValue: 120000, aggregationMethod: 'optimistic' },
         ],
         'resource-summary:image:size': [
           'warn',

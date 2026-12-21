@@ -197,6 +197,16 @@ Three.js aligned with the versions declared at the application root. When changi
 update its matching override (use `$packageName` to reuse the direct dependency's version), then run
 `npm install` and `npm dedupe` to refresh and flatten `package-lock.json`. Run `npm run
 check-duplicates` before committing; CI runs the same check against the lockfile.
+## CSS Optimization
+
+- **Tailwind JIT & PurgeCSS:** `tailwind.config.js` runs in JIT mode and `postcss.config.js`
+  configures PurgeCSS in production to strip unused utility and custom rules. Always use static
+  class names so the scanner can detect them (or add dynamic patterns to `safelist`).
+- **CSS Modules:** Prefer `*.module.css` for component-specific styles instead of adding new
+  global selectors to `src/App.css` or `src/index.css`.
+- **Budgets:** Keep production CSS under 120 KB uncompressed (< 18 KB gzipped), enforced by
+  `.size-limit.json` and `.lighthouserc.cjs`.
+
 # Image assets
 
 Keep source PNG/JPEG files as fallbacks and run `npm run images:optimize` to generate matching WebP files at quality 85. The build runs this optimizer automatically. Use the shared `Image` or `OptimizedImage` component with `webpSrc` for WebP plus fallback delivery; set `loading="lazy"` for below-the-fold images and provide `sizes`/`srcSet` when image dimensions vary by viewport. Keep responsive variants named consistently and ensure their fallback `srcSet` points to the equivalent PNG/JPEG variants.

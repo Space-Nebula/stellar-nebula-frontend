@@ -319,6 +319,9 @@ export default defineConfig({
     },
     sourcemap: true,
     rollupOptions: {
+      treeshake: {
+        propertyReadSideEffects: false,
+      },
       output: {
         // Code splitting by features and optimized vendor chunking (#353)
         manualChunks(id) {

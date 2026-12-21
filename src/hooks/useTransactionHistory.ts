@@ -15,6 +15,7 @@ import type {
 } from '@/services/history/transactionPersistence'
 import type { StellarNetworkConfig } from '@/config/stellar'
 import { createScopedLogger } from '@/services/logging'
+import { horizonClient } from '@/services/stellar/horizon-client'
 import { getErrorMessage } from '@utils/error-messages'
 
 const log = createScopedLogger('useTransactionHistory')
@@ -177,6 +178,9 @@ export function useTransactionHistory(
       try {
         setState((prev) => ({ ...prev, isSyncing: true }))
         setError(null)
+        if (force) {
+          horizonClient.invalidateAccount(accountId)
+        }
         const result = await syncTransactions(accountId, network, config, force)
         const updatedState = initTransactionHistory(accountId, network)
         setState(updatedState)

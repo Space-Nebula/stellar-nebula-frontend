@@ -4,11 +4,12 @@
 
 /** Particle budget per graphics quality level */
 export const PARTICLE_COUNT_LOW = 3_000
-export const PARTICLE_COUNT_MEDIUM = 6_000
+export const PARTICLE_COUNT_MEDIUM = 5_000
 export const PARTICLE_COUNT_HIGH = 10_000
+export const DEFAULT_PARTICLE_COUNT = PARTICLE_COUNT_MEDIUM
 
 /** Lower bound for the procedural nebula particle count */
-export const MIN_PARTICLE_COUNT = 10_000
+export const MIN_PARTICLE_COUNT = 5_000
 
 /** Upper bound for the procedural nebula particle count */
 export const MAX_PARTICLE_COUNT = 50_000

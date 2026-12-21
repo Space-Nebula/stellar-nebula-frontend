@@ -73,6 +73,18 @@ export class SimpleCache<T = unknown> {
     return Array.from(this.map.keys())
   }
 
+  /** Remove all keys matching a given prefix. */
+  invalidateByPrefix(prefix: string): number {
+    let removed = 0
+    for (const key of Array.from(this.map.keys())) {
+      if (key.startsWith(prefix)) {
+        this.map.delete(key)
+        removed++
+      }
+    }
+    return removed
+  }
+
   /** Clear all entries and reset stats. */
   clear() {
     this.map.clear()
@@ -91,6 +103,17 @@ export class SimpleCache<T = unknown> {
   /** Get cache hit/miss statistics. */
   stats(): CacheStats {
     return { hits: this.hits, misses: this.misses, keys: this.map.size }
+  }
+
+  /** Get extended cache metrics including hit rate (0-1). */
+  getMetrics(): CacheStats & { hitRate: number } {
+    const total = this.hits + this.misses
+    return {
+      hits: this.hits,
+      misses: this.misses,
+      keys: this.map.size,
+      hitRate: total === 0 ? 0 : this.hits / total,
+    }
   }
 }
 

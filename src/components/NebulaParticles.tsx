@@ -11,7 +11,9 @@ import {
   Vector3,
 } from 'three'
 import type { QualitySetting } from '@/hooks/useDevicePerformance'
-import { PARTICLE_BUDGETS } from '@/hooks/useDevicePerformance'
+import { DEFAULT_PARTICLE_COUNT, PARTICLE_BUDGETS } from '@/hooks/useDevicePerformance'
+import { RENDERING_CONFIG } from '@/config/rendering'
+import { useSettingsStore } from '@/store/settingsStore'
 import { disposeGeometry, disposeMaterial } from '@/utils/three-cleanup'
 
 export interface NebulaParticlesProps {
@@ -67,10 +69,15 @@ export function NebulaParticles({
   const meshRef = useRef<InstancedMesh>(null)
   const dummy = useMemo(() => new Object3D(), [])
   const nebulaCenter = useMemo(() => new Vector3(0, 0, 0), [])
+  const dynamicLodFactorRef = useRef(1.0)
+  const configuredParticleCount = useSettingsStore((state) => state.particleCount)
 
-  // Acceptance Criterion: "Low" quality mode uses <= 3k particles
-  const baseBudget = PARTICLE_BUDGETS[quality] ?? 6000
-  const maxInstances = particleCount ?? (performanceMode ? Math.min(3000, baseBudget) : baseBudget)
+  // Default to 5,000 particles for consistent 60 FPS; high-end devices can opt-in to 10k
+  const baseBudget = PARTICLE_BUDGETS[quality] ?? DEFAULT_PARTICLE_COUNT
+  const resolvedBudget =
+    particleCount ??
+    (quality === 'high' ? baseBudget : Math.min(baseBudget, configuredParticleCount))
+  const maxInstances = performanceMode ? Math.min(3000, resolvedBudget) : resolvedBudget
 
   // Shared low-poly geometry for instancing (drastically lowers vertex processing on mobile)
   const sphereSegments = quality === 'low' || simplifiedShaders || performanceMode ? 4 : 6
@@ -128,22 +135,30 @@ export function NebulaParticles({
     }
   }, [particleTransforms, dummy])
 
-  // Level-of-Detail (LOD) and rotation per frame
-  useFrame(({ camera, clock }) => {
+  // Level-of-Detail (LOD), dynamic FPS scaling, and rotation per frame
+  useFrame(({ camera, clock }, delta) => {
     const mesh = meshRef.current
     if (!mesh) return
 
-    // LOD: Adjust visible particle count based on camera distance
-    const dist = camera.position.distanceTo(nebulaCenter)
-    let lodFactor = 1.0
-
-    if (dist > 70) {
-      lodFactor = 0.5 // Far away: draw 50% particles
-    } else if (dist > 40) {
-      lodFactor = 0.75 // Mid distance: draw 75% particles
+    // Dynamically adjust particle count when frame time indicates FPS < threshold
+    const instantFps = delta > 0 ? 1 / delta : RENDERING_CONFIG.targetFps
+    if (instantFps < RENDERING_CONFIG.fpsDropThreshold) {
+      dynamicLodFactorRef.current = Math.max(0.5, dynamicLodFactorRef.current - 0.05)
+    } else if (instantFps >= RENDERING_CONFIG.targetFps - 2 && dynamicLodFactorRef.current < 1.0) {
+      dynamicLodFactorRef.current = Math.min(1.0, dynamicLodFactorRef.current + 0.02)
     }
 
-    const visibleCount = Math.floor(maxInstances * lodFactor)
+    // LOD: Adjust visible particle count based on camera distance
+    const dist = camera.position.distanceTo(nebulaCenter)
+    let lodFactor = dynamicLodFactorRef.current
+
+    if (dist > 70) {
+      lodFactor = Math.min(lodFactor, 0.5) // Far away: draw <=50% particles
+    } else if (dist > 40) {
+      lodFactor = Math.min(lodFactor, 0.75) // Mid distance: draw <=75% particles
+    }
+
+    const visibleCount = Math.max(1, Math.floor(maxInstances * lodFactor))
     if (mesh.count !== visibleCount) {
       mesh.count = visibleCount
     }

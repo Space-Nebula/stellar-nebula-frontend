@@ -9,7 +9,12 @@
  */
 
 import { useState, useEffect, useMemo, useCallback } from 'react'
-import { PARTICLE_COUNT_HIGH, PARTICLE_COUNT_LOW, PARTICLE_COUNT_MEDIUM } from '@/constants/rendering'
+import {
+  DEFAULT_PARTICLE_COUNT,
+  PARTICLE_COUNT_HIGH,
+  PARTICLE_COUNT_LOW,
+  PARTICLE_COUNT_MEDIUM,
+} from '@/constants/rendering'
 
 export type PerformanceTier = 'low' | 'medium' | 'high'
 export type QualitySetting = 'low' | 'medium' | 'high'
@@ -28,10 +33,12 @@ export interface DevicePerformanceInfo {
 }
 
 export const PARTICLE_BUDGETS: Record<QualitySetting, number> = {
-  low: PARTICLE_COUNT_LOW,    // Optimized for mid-range mobile (≤3k particles)
-  medium: PARTICLE_COUNT_MEDIUM, // Balanced for tablets and modern mobile
-  high: PARTICLE_COUNT_HIGH, // Desktop high-fidelity baseline
+  low: PARTICLE_COUNT_LOW,       // Optimized for mid-range mobile (3k particles)
+  medium: PARTICLE_COUNT_MEDIUM, // Balanced default for 60 FPS (5k particles)
+  high: PARTICLE_COUNT_HIGH,     // High-end desktop opt-in (10k particles)
 }
+
+export { DEFAULT_PARTICLE_COUNT }
 
 /**
  * Inspect WebGL context for GPU unmasked renderer string.

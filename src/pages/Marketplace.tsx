@@ -1,4 +1,9 @@
-import { DEXInterface } from '../components/Marketplace/DEXInterface'
+import { lazy, Suspense } from 'react'
+import { SkeletonMarketplace } from '../components/Loading'
+
+const DEXInterface = lazy(() =>
+  import('../components/Marketplace/DEXInterface').then((m) => ({ default: m.DEXInterface }))
+)
 
 function Marketplace() {
   return (
@@ -13,7 +18,9 @@ function Marketplace() {
       </section>
 
       <section className="page-panel" aria-label="Stellar exchange">
-        <DEXInterface />
+        <Suspense fallback={<SkeletonMarketplace />}>
+          <DEXInterface />
+        </Suspense>
       </section>
     </div>
   )

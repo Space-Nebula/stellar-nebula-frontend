@@ -1,5 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { calculateFps, createFpsBenchmark } from '../../src/utils/performance/fpsBenchmark'
+import { DEFAULT_PARTICLE_COUNT, PARTICLE_COUNT_HIGH, PARTICLE_COUNT_MEDIUM } from '../../src/constants/rendering'
+import { RENDERING_CONFIG, resolveParticleBudget } from '../../src/config/rendering'
 
 describe('FPS Performance Benchmarks & Regression Detection', () => {
   const originalNow = performance.now.bind(performance)
@@ -121,6 +123,23 @@ describe('FPS Performance Benchmarks & Regression Detection', () => {
       benchmark.recordFrame(100)
       const sampleOne = benchmark.sample()
       expect(sampleOne.fps).toBe(1)
+    })
+  })
+
+  describe('particle budget & 60 FPS defaults', () => {
+    it('sets default particle count to 5,000 while keeping 10,000 opt-in for high tier', () => {
+      expect(DEFAULT_PARTICLE_COUNT).toBe(5_000)
+      expect(PARTICLE_COUNT_MEDIUM).toBe(5_000)
+      expect(PARTICLE_COUNT_HIGH).toBe(10_000)
+      expect(RENDERING_CONFIG.targetFps).toBe(60)
+      expect(resolveParticleBudget('medium')).toBe(5_000)
+      expect(resolveParticleBudget('high')).toBe(10_000)
+    })
+
+    it('clamps user-configured particle counts within safe bounds', () => {
+      expect(resolveParticleBudget('medium', 200)).toBe(RENDERING_CONFIG.minUserParticleCount)
+      expect(resolveParticleBudget('high', 50_000)).toBe(RENDERING_CONFIG.maxUserParticleCount)
+      expect(resolveParticleBudget('medium', 7_000)).toBe(7_000)
     })
   })
 })

@@ -1,5 +1,5 @@
-import TransportWebUSB from '@ledgerhq/hw-transport-webusb'
-import Str from '@ledgerhq/hw-app-str'
+import type TransportWebUSB from '@ledgerhq/hw-transport-webusb'
+import type Str from '@ledgerhq/hw-app-str'
 import { Buffer } from 'buffer'
 import type { PublicKey, StellarNetwork, XDR } from '@/types'
 
@@ -56,8 +56,12 @@ function assertSupportedAppVersion(version: string | null): void {
 
 async function createLedgerApp(): Promise<Str> {
   try {
-    activeTransport = activeTransport ?? (await TransportWebUSB.request())
-    return new Str(activeTransport)
+    const [{ default: WebUSB }, { default: StellarApp }] = await Promise.all([
+      import('@ledgerhq/hw-transport-webusb'),
+      import('@ledgerhq/hw-app-str'),
+    ])
+    activeTransport = activeTransport ?? (await WebUSB.request())
+    return new StellarApp(activeTransport)
   } catch (error) {
     throw mapLedgerError(error, 'Failed to connect Ledger device.')
   }
@@ -87,7 +91,8 @@ async function assertLedgerAppSupported(app: Str): Promise<string | null> {
 
 export async function isLedgerAvailable(): Promise<boolean> {
   try {
-    return await TransportWebUSB.isSupported()
+    const { default: WebUSB } = await import('@ledgerhq/hw-transport-webusb')
+    return await WebUSB.isSupported()
   } catch {
     return false
   }

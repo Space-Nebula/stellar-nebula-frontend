@@ -1,11 +1,12 @@
-import React, { useState, useEffect, useMemo, useCallback, useRef } from 'react'
-import { Canvas } from '@react-three/fiber'
+import React, { useState, useEffect, useMemo, useCallback, useRef, lazy, Suspense } from 'react'
 import { useDevicePerformance, type QualitySetting } from '@/hooks/useDevicePerformance'
 import { PerformanceMonitor } from '@/utils/performance-monitor'
-import { NebulaParticles } from './NebulaParticles'
+import { SkeletonNebulaView } from '@/components/Loading'
 import { cleanScene } from '@/utils/three-cleanup'
 import { useNebulaScene } from '@/hooks/useNebulaScene'
 import type { ResourceType } from '@/types/game'
+
+const NebulaViewCanvas = lazy(() => import('./NebulaViewCanvas'))
 
 export interface NebulaViewProps {
   onQualityChange?: (quality: QualitySetting) => void
@@ -111,28 +112,14 @@ export const NebulaView: React.FC<NebulaViewProps> = ({
       data-sector-seed={activeSector}
     >
       {/* 3D Canvas with batched InstancedMesh particles */}
-      <Canvas
-        camera={{ position: [0, 20, 50], fov: 60 }}
-        dpr={qualityOverride === 'low' ? 1.0 : [1, 1.5]}
-        gl={{ antialias: qualityOverride !== 'low', powerPreference: 'high-performance' }}
-        onCreated={({ gl, scene }) => {
-          // Track render loop to monitor FPS
-          const originalRender = gl.render.bind(gl)
-          gl.render = (s, camera) => {
-            monitor.recordFrame()
-            setFps(monitor.getAverageFps())
-            monitor.checkAutoAdjust(qualityOverride)
-            originalRender(s, camera)
-          }
-        }}
-      >
-        <ambientLight intensity={0.4} />
-        <pointLight position={[0, 0, 0]} intensity={1.5} color="#e879f9" />
-        <NebulaParticles
-          quality={qualityOverride}
-          simplifiedShaders={qualityOverride === 'low' || isMobile}
+      <Suspense fallback={<SkeletonNebulaView />}>
+        <NebulaViewCanvas
+          qualityOverride={qualityOverride}
+          isMobile={isMobile}
+          monitor={monitor}
+          onFpsUpdate={setFps}
         />
-      </Canvas>
+      </Suspense>
 
       {/* Floating Quality Settings & Performance Controls */}
       <div

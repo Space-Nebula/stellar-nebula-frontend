@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react'
 import { useSettingsStore } from '@/store/settingsStore'
 import type { GraphicsQuality, StellarNetwork } from '@/store/settingsStore'
+import { RENDERING_CONFIG } from '@/config/rendering'
 import { useGraphicsStore } from '@/store/graphicsStore'
 import { analytics } from '@/services/analytics'
 import {
@@ -91,11 +92,13 @@ function SettingsPanel({ onClose }: SettingsPanelProps) {
     notificationsEnabled,
     analyticsEnabled,
     network,
+    particleCount,
     setGraphicsQuality,
     setSoundEnabled,
     setNotificationsEnabled,
     setAnalyticsEnabled,
     setNetwork,
+    setParticleCount,
   } = useSettingsStore()
 
   const {
@@ -184,6 +187,22 @@ function SettingsPanel({ onClose }: SettingsPanelProps) {
             options={QUALITY_OPTIONS}
             onChange={setGraphicsQuality}
           />
+          <div className="settings-field">
+            <label htmlFor="particle-count-slider" className="settings-label">
+              Particle Count ({particleCount.toLocaleString()})
+            </label>
+            <input
+              id="particle-count-slider"
+              type="range"
+              min={RENDERING_CONFIG.minUserParticleCount}
+              max={RENDERING_CONFIG.maxUserParticleCount}
+              step={RENDERING_CONFIG.particleCountStep}
+              value={particleCount}
+              onChange={(e) => setParticleCount(Number(e.target.value))}
+              aria-label="Particle Count"
+              className="settings-range"
+            />
+          </div>
           <Toggle
             id="bloom-toggle"
             checked={bloomEnabled}
