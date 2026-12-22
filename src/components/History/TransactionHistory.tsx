@@ -51,7 +51,7 @@ function TransactionItem({ tx }: { tx: StellarTransaction }) {
   return (
     <article style={itemStyle}>
       <div style={itemHeaderStyle}>
-        <div>
+        <div className="flex-350">
           <strong style={hashStyle}>{tx.hash.slice(0, 12)}…</strong>
           <p style={metaStyle}>{formatTimestamp(tx.createdAt)}</p>
         </div>
