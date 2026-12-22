@@ -36,6 +36,8 @@ export const DATA_SYNC_DEFAULT_INTERVAL_MS = 30_000
 /** Initial delay before reconnecting a dropped contract event stream (ms) */
 export const EVENT_STREAM_RECONNECT_BASE_DELAY_MS = 1000
 
+export const EVENT_REVENUE_ANALYSIS = 20
+
 /** Upper bound for the exponential reconnect backoff of the contract event stream (ms) */
 export const EVENT_STREAM_RECONNECT_MAX_DELAY_MS = 30_000
 
