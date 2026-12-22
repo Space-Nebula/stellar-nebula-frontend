@@ -1,12 +1,17 @@
 # Deployment Guide
 
-Complete deployment instructions for the Nebula Nomad frontend: local Docker workflows, Vercel, Netlify, environment variables, monitoring setup, and rollback procedures.
+Complete deployment instructions for the Stellar Nebula frontend, including production
+configuration, deployment targets, monitoring, verification, and rollback. For
+provider-specific steps, see [Vercel](VERCEL.md) and [Docker](DOCKER.md).
 
 ## Overview
 
 The app is a static-client React + Vite application. The production build (`npm run build`) outputs static assets to `dist/` that can be served by Docker/Nginx, Vercel, Netlify, or any static host. Because everything is client-side, deployment is a build-time concern — there is no server runtime.
 
-The process is intentionally the same across environments: build with the correct `VITE_*` env vars, then serve the `dist/` output behind `index.html` SPA routing.
+The process is intentionally the same across environments: build with the correct
+`VITE_*` variables, then serve the `dist/` output behind `index.html` SPA routing.
+These values are compiled into the client bundle at build time; changing container
+runtime variables does not change an existing build.
 
 ## Prerequisites
 
@@ -58,67 +63,36 @@ npm run preview # optional: serve the built output locally
 
 ### Docker
 
-The container workflow is optimized with multi-stage builds and layer caching (#366) to ensure production images remain minimal (<150MB, typically ~25–40MB) and build times are expedited.
-
-**Development** (`Dockerfile`)
-
-Multi-stage development build isolating dependency installation (`npm ci`) and mounting application code for hot reloading:
+Use the production multi-stage image in `Dockerfile.prod` for self-hosting. It serves
+the compiled site with Nginx on container port 80 and includes a `/health` endpoint.
+Build and run locally:
 
 ```bash
-docker-compose up dev # serves Vite dev server on :5173
+docker build --pull -f Dockerfile.prod -t stellar-nebula-frontend:latest .
+docker run --rm -p 8080:80 stellar-nebula-frontend:latest
 ```
 
-**Production** (`Dockerfile.prod`)
-
-Multi-stage pipeline:
-
-1. `deps`: Installs production dependencies with layer caching.
-2. `builder`: Executes `npm run build` to generate compiled static assets in `/app/dist`.
-3. `runner`: Minimal `nginx:alpine` runtime serving only `/app/dist`. No `node_modules` or development dependencies are packaged into the final image.
-
-```bash
-docker-compose up prod # builds and serves on :8080
-```
-
-Custom builds:
-
-```bash
-docker build -f Dockerfile.prod -t nebula-nomad:latest .
-docker run --rm -p 8080:80 -e VITE_STELLAR_NETWORK=mainnet nebula-nomad:latest
-```
-
-The production container includes custom `nginx.conf` providing SPA client routing fallbacks, gzip compression, asset cache headers (`/assets/` cached for 1 year), and a `/health` endpoint.
+Configure the production build values before building; runtime `-e VITE_*` flags do
+not alter the compiled frontend. For container registry publishing, Compose usage, and
+hosting platform setup, see [Docker Deployment](DOCKER.md).
 
 ### Vercel
 
-The repo includes `vercel.json` using the `@vercel/static-build` builder with `distDir: dist` and SPA rewrites to `index.html`.
+The repository includes `vercel.json` for static Vite output, SPA rewrites, and
+security headers. Import the repository, use `npm ci` and `npm run build`, publish
+`dist`, then configure build-time variables for each Vercel environment. See the
+[Vercel Deployment Guide](VERCEL.md) for project setup, CLI deployment, verification,
+and troubleshooting.
 
-1. Import the repository in Vercel.
-2. Set **Build Command**: `npm run build`
-3. Set **Output Directory**: `dist`
-4. Add the environment variables from the table above (under Settings → Environment Variables), separately for Production/Preview.
-5. Deploy. Vercel serves the static bundle and rewrites routes to `index.html`.
+### Other static hosts
 
-### Netlify
+Use `npm ci && npm run build`, publish `dist`, and configure SPA fallback routing to
+`index.html`. Set environment variables in the host's build environment before
+building. Consult the hosting provider's documentation for its specific SPA rewrite
+configuration.
 
-Netlify supports the same static flow.
-
-1. Import the repository.
-2. Set **Build command**: `npm run build`
-3. Set **Publish directory**: `dist`
-4. Add environment variables under Site settings → Environment variables.
-5. For SPA routing add a `netlify.toml` redirect (or use `vercel.json`-style rewrites):
-
-```toml
-[[redirects]]
-  from = "/*"
-  to = "/index.html"
-  status = 200
-```
-
-### GitHub Pages (CI previews)
-
-The `ci.yml` workflow builds and publishes a PR preview to `gh-pages` under `pr-preview/<number>/`. This validates builds on every PR automatically.
+GitHub Pages previews are produced by CI under `pr-preview/<number>/`; they are not
+the production deployment target.
 
 ## Monitoring Setup
 
